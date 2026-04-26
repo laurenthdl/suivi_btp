@@ -21,10 +21,10 @@ run_test() {
     echo "--- $name ---"
     if eval "$command"; then
         echo -e "${GREEN}✓ PASS${NC}: $name"
-        ((TOTAL_PASSED++))
+        TOTAL_PASSED=$((TOTAL_PASSED + 1))
     else
         echo -e "${RED}✗ FAIL${NC}: $name"
-        ((TOTAL_FAILED++))
+        TOTAL_FAILED=$((TOTAL_FAILED + 1))
     fi
     echo ""
 }
