@@ -1,6 +1,6 @@
 <?php
 
-namespace App;
+namespace App\Console;
 
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 

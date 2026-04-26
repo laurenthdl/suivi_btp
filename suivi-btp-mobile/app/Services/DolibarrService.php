@@ -32,7 +32,7 @@ class DolibarrService
             $response = $this->client->get($endpoint, ['query' => $params]);
             return json_decode($response->getBody()->getContents(), true);
         } catch (\Exception $e) {
-            Log::error('Dolibarr API GET error: '.$e->getMessage());
+            $this->logError('Dolibarr API GET error: '.$e->getMessage());
             return ['error' => $e->getMessage()];
         }
     }
@@ -43,8 +43,21 @@ class DolibarrService
             $response = $this->client->post($endpoint, ['json' => $data]);
             return json_decode($response->getBody()->getContents(), true);
         } catch (\Exception $e) {
-            Log::error('Dolibarr API POST error: '.$e->getMessage());
+            $this->logError('Dolibarr API POST error: '.$e->getMessage());
             return ['error' => $e->getMessage()];
+        }
+    }
+
+    protected function logError(string $message): void
+    {
+        if (class_exists(\Illuminate\Support\Facades\Log::class)) {
+            try {
+                \Illuminate\Support\Facades\Log::error($message);
+            } catch (\Exception $e) {
+                error_log($message);
+            }
+        } else {
+            error_log($message);
         }
     }
 }

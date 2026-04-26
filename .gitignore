@@ -6,3 +6,5 @@ suivi-btp-mobile/storage/framework/cache/data/*
 suivi-btp-mobile/storage/framework/sessions/*
 suivi-btp-mobile/storage/framework/views/*
 .DS_Store
+suivi-btp-mobile/.phpunit.cache/
+suivi-btp-mobile/composer.lock

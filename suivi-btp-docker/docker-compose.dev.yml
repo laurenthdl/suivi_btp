@@ -10,15 +10,17 @@ services:
       POSTGRES_PASSWORD: ${DB_PASSWORD:-suivi_btp_secret}
     volumes:
       - db_data:/var/lib/postgresql/data
+      - ./init-scripts:/docker-entrypoint-initdb.d
     ports:
       - "5432:5432"
     networks:
       - suivi_btp_network
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U dolibarr -d dolibarr"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
 
   dolibarr:
     image: tuxgasy/dolibarr:23.0.2
@@ -32,10 +34,11 @@ services:
       DOLI_URL_ROOT: http://localhost:8080
       DOLI_ADMIN_LOGIN: admin
       DOLI_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
-      DOLI_ENABLE_MODULES: projet,product,stock,fournisseur,resource
+      DOLI_ENABLE_MODULES: projet,product,stock,fournisseur,resource,categorie
       DOLI_INIT_DEMO: 0
       DOLI_LANG: fr_FR
       DOLI_CRON: 1
+      DOLI_MAIN_FORCE_https: 0
     volumes:
       - dolibarr_docs:/var/www/documents
       - dolibarr_custom:/var/www/html/custom
@@ -51,10 +54,36 @@ services:
     networks:
       - suivi_btp_network
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
       interval: 30s
       timeout: 10s
       retries: 3
+      start_period: 60s
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    container_name: suivi_btp_phpmyadmin
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 5432
+      PMA_USER: dolibarr
+      PMA_PASSWORD: ${DB_PASSWORD:-suivi_btp_secret}
+      PMA_ARBITRARY: 0
+    ports:
+      - "8081:80"
+    depends_on:
+      - db
+    networks:
+      - suivi_btp_network
+
+  mailhog:
+    image: mailhog/mailhog:latest
+    container_name: suivi_btp_mailhog
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    networks:
+      - suivi_btp_network
 
   mobile:
     build:
@@ -64,29 +93,72 @@ services:
     environment:
       APP_ENV: local
       APP_DEBUG: true
+      APP_KEY: ${APP_KEY:-}
+      APP_URL: http://localhost:3000
       DB_CONNECTION: pgsql
       DB_HOST: db
       DB_PORT: 5432
       DB_DATABASE: dolibarr
       DB_USERNAME: dolibarr
       DB_PASSWORD: ${DB_PASSWORD:-suivi_btp_secret}
-      DOLIBARR_API_URL: http://dolibarr:80/api/index.php
+      DOLIBARR_API_URL: http://dolibarr/api/index.php
       DOLIBARR_API_KEY: ${DOLIBARR_API_KEY:-}
+      MAIL_MAILER: smtp
+      MAIL_HOST: mailhog
+      MAIL_PORT: 1025
+      MAIL_FROM_ADDRESS: noreply@suivibtp.local
+      MAIL_FROM_NAME: "Suivi BTP"
     volumes:
       - ../suivi-btp-mobile:/var/www/html
+      - mobile_vendor:/var/www/html/vendor
     ports:
       - "3000:80"
     depends_on:
       - db
       - dolibarr
+      - mailhog
     networks:
       - suivi_btp_network
+
+  test-runner:
+    build:
+      context: ../suivi-btp-mobile
+      dockerfile: Dockerfile.dev
+    container_name: suivi_btp_test
+    environment:
+      APP_ENV: testing
+      APP_DEBUG: true
+      APP_KEY: ${APP_KEY:-base64:xyz123}
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: dolibarr_test
+      DB_USERNAME: dolibarr
+      DB_PASSWORD: ${DB_PASSWORD:-suivi_btp_secret}
+      DOLIBARR_API_URL: http://dolibarr/api/index.php
+      DOLIBARR_API_KEY: ${DOLIBARR_API_KEY:-}
+    volumes:
+      - ../suivi-btp-mobile:/var/www/html
+      - test_vendor:/var/www/html/vendor
+    working_dir: /var/www/html
+    command: ["./vendor/bin/phpunit"]
+    depends_on:
+      - db
+    networks:
+      - suivi_btp_network
+    profiles:
+      - test
 
 volumes:
   db_data:
   dolibarr_docs:
   dolibarr_custom:
+  mobile_vendor:
+  test_vendor:
 
 networks:
   suivi_btp_network:
     driver: bridge
+    ipam:
+      config:
+        - subnet: 172.20.0.0/16

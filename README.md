@@ -35,6 +35,7 @@ Application de suivi de chantier et des dépenses BTP, intégrée à **Dolibarr 
 | Frontend mobile | Laravel 13, Tailwind CSS 3.4, Alpine.js |
 | Sync | API REST Dolibarr + IndexedDB local |
 | Conteneurs | Docker + Docker Compose |
+| Tests | PHPUnit 11, scripts PHP custom |
 
 ## Démarrage rapide
 
@@ -46,10 +47,12 @@ docker compose -f docker-compose.dev.yml up -d
 
 ### URLs de développement
 
-| Service | URL |
-|---------|-----|
-| Application mobile | http://localhost:3000 |
-| Dolibarr ERP | http://localhost:8080 |
+| Service | URL | Description |
+|---------|-----|-------------|
+| Application mobile | http://localhost:3000 | Interface terrain |
+| Dolibarr ERP | http://localhost:8080 | ERP |
+| phpMyAdmin | http://localhost:8081 | Admin DB |
+| MailHog | http://localhost:8025 | Emails de test |
 
 ### Installation initiale Dolibarr (PostgreSQL)
 
@@ -76,12 +79,51 @@ docker compose -f docker-compose.dev.yml up -d
 | `mod_materiaux` | 600003 | Traçabilité lot par lot des matières premières |
 | `mod_rapportsbtp` | 600004 | Rapports avancement, consommation, présence, export CSV/PDF |
 
+## Tests
+
+### Tests globaux
+
+```bash
+./run-tests.sh
+```
+
+### Tests Modules Dolibarr
+
+```bash
+php dolibarr-mod-suivichantier/test/test_module.php
+php dolibarr-mod-pointage/test/test_module.php
+php dolibarr-mod-materiaux/test/test_module.php
+```
+
+### Tests Application Mobile (PHPUnit)
+
+```bash
+cd suivi-btp-mobile
+composer install
+./vendor/bin/phpunit
+```
+
+### Tests dans Docker
+
+```bash
+# Tests PHPUnit
+docker compose -f docker-compose.dev.yml --profile test run --rm test-runner
+
+# Tests modules
+docker compose exec dolibarr bash -c "php /var/www/html/custom/suivichantier/test/test_module.php"
+docker compose exec dolibarr bash -c "php /var/www/html/custom/pointage/test/test_module.php"
+docker compose exec dolibarr bash -c "php /var/www/html/custom/materiaux/test/test_module.php"
+```
+
+Voir [docs/TESTING.md](docs/TESTING.md) pour le guide complet.
+
 ## Structure des repositories
 
 ```
 suivi_btp/
 ├── docs/
 │   ├── Global_Plan.md
+│   ├── TESTING.md
 │   └── architecture/
 │       ├── db-schema.md
 │       └── api-contracts.md
@@ -90,15 +132,16 @@ suivi_btp/
 ├── dolibarr-mod-suivichantier/ # Module Dolibarr : Chantiers
 ├── dolibarr-mod-pointage/      # Module Dolibarr : Pointage
 ├── dolibarr-mod-materiaux/     # Module Dolibarr : Matériaux
-└── dolibarr-mod-rapportsbtp/   # Module Dolibarr : Rapports
+├── dolibarr-mod-rapportsbtp/   # Module Dolibarr : Rapports
+└── run-tests.sh           # Script de test global
 ```
 
 ## Prochaines étapes
 
-- [ ] Finaliser les modules Dolibarr et activer les tests
+- [x] Finaliser les modules Dolibarr et activer les tests
 - [ ] Connecter le `DolibarrService` aux endpoints réels
-- [ ] Développer l'interface mobile de pointage avec géolocalisation
-- [ ] Implémenter la synchronisation hors-ligne (IndexedDB)
+- [x] Développer l'interface mobile de pointage avec géolocalisation
+- [x] Implémenter la synchronisation hors-ligne (IndexedDB)
 - [ ] Tests de synchronisation mobile (scénarios hors-ligne)
 - [ ] Générer les rapports BTP en PDF
 
