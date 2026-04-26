@@ -1,0 +1,13 @@
+ModulePointageName = Pointage
+ModulePointageDesc = Pointage binaire avec géolocalisation et photo
+Pointage = Pointage
+DatePointage = Date de pointage
+TypePointage = Période
+Matin = Matin
+Apresmidi = Après-midi
+Presence = Présence
+Latitude = Latitude
+Longitude = Longitude
+Photo = Photo
+DeviceId = ID Appareil
+HorsPerimetre = Hors périmètre du chantier

@@ -1,0 +1,10 @@
+ModuleMateriauxName = Matériaux
+ModuleMateriauxDesc = Traçabilité lot par lot des matières premières
+RefLot = Référence lot
+DateReception = Date de réception
+QuantiteInitiale = Quantité initiale
+QuantiteRestante = Quantité restante
+DLC = DLC / DLUO
+DateConso = Date de consommation
+QuantiteConsommee = Quantité consommée
+MateriauConso = Consommation matériaux

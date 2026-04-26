@@ -1,0 +1,9 @@
+ModuleRapportsBTPName = Rapports BTP
+ModuleRapportsBTPDesc = Rapports avancement, présence, matériaux
+RapportAvancement = Rapport d'avancement
+RapportPresence = Rapport de présence
+RapportMateriaux = Rapport matériaux
+ExportCSV = Export CSV
+ExportPDF = Export PDF
+Periode = Période
+Intervenant = Intervenant

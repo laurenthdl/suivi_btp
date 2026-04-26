@@ -1,0 +1,92 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    container_name: suivi_btp_db
+    environment:
+      POSTGRES_DB: dolibarr
+      POSTGRES_USER: dolibarr
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-suivi_btp_secret}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - suivi_btp_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dolibarr -d dolibarr"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  dolibarr:
+    image: tuxgasy/dolibarr:23.0.2
+    container_name: suivi_btp_dolibarr
+    environment:
+      DOLI_DB_HOST: db
+      DOLI_DB_PORT: 5432
+      DOLI_DB_NAME: dolibarr
+      DOLI_DB_USER: dolibarr
+      DOLI_DB_PASSWORD: ${DB_PASSWORD:-suivi_btp_secret}
+      DOLI_URL_ROOT: http://localhost:8080
+      DOLI_ADMIN_LOGIN: admin
+      DOLI_ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
+      DOLI_ENABLE_MODULES: projet,product,stock,fournisseur,resource
+      DOLI_INIT_DEMO: 0
+      DOLI_LANG: fr_FR
+      DOLI_CRON: 1
+    volumes:
+      - dolibarr_docs:/var/www/documents
+      - dolibarr_custom:/var/www/html/custom
+      - ../dolibarr-mod-suivichantier:/var/www/html/custom/suivichantier
+      - ../dolibarr-mod-pointage:/var/www/html/custom/pointage
+      - ../dolibarr-mod-materiaux:/var/www/html/custom/materiaux
+      - ../dolibarr-mod-rapportsbtp:/var/www/html/custom/rapportsbtp
+    ports:
+      - "8080:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - suivi_btp_network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:80"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  mobile:
+    build:
+      context: ../suivi-btp-mobile
+      dockerfile: Dockerfile.dev
+    container_name: suivi_btp_mobile
+    environment:
+      APP_ENV: local
+      APP_DEBUG: true
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: dolibarr
+      DB_USERNAME: dolibarr
+      DB_PASSWORD: ${DB_PASSWORD:-suivi_btp_secret}
+      DOLIBARR_API_URL: http://dolibarr:80/api/index.php
+      DOLIBARR_API_KEY: ${DOLIBARR_API_KEY:-}
+    volumes:
+      - ../suivi-btp-mobile:/var/www/html
+    ports:
+      - "3000:80"
+    depends_on:
+      - db
+      - dolibarr
+    networks:
+      - suivi_btp_network
+
+volumes:
+  db_data:
+  dolibarr_docs:
+  dolibarr_custom:
+
+networks:
+  suivi_btp_network:
+    driver: bridge

@@ -1,0 +1,8 @@
+suivi-btp-docker/.env
+suivi-btp-mobile/.env
+suivi-btp-mobile/vendor/
+suivi-btp-mobile/storage/logs/*.log
+suivi-btp-mobile/storage/framework/cache/data/*
+suivi-btp-mobile/storage/framework/sessions/*
+suivi-btp-mobile/storage/framework/views/*
+.DS_Store

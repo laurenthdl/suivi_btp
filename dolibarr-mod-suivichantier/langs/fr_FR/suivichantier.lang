@@ -1,0 +1,13 @@
+ModuleSuiviChantierName = Suivi Chantier
+ModuleSuiviChantierDesc = Gestion des chantiers, budgets et étapes d'avancement
+EtapesAvancement = Étapes d'avancement
+ChantierSteps = Étapes du chantier
+BudgetPrevisionnel = Budget prévisionnel
+BudgetEngages = Budgets engagés
+PourcentageAvancement = % Avancement
+DateDebut = Date début
+DateFin = Date fin
+BudgetAlloue = Budget alloué
+BudgetConsomme = Budget consommé
+Description = Description
+Status = Statut
