@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Services\DolibarrService;
+use App\Services\StockManager;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -38,7 +39,36 @@ class MateriauController extends Controller
             'description' => 'nullable|string',
         ]);
 
+        $lotId = $data['fk_lot'];
+        $lot = $this->dolibarr->get("materiau_lot/{$lotId}");
+
+        if (isset($lot['error']) || empty($lot)) {
+            return response()->json(['error' => 'Lot non trouvé'], 404);
+        }
+
+        $quantiteRestante = $lot['quantite_restante'] ?? 0;
+        $quantiteInitiale = $lot['quantite_initiale'] ?? 0;
+        $dateReception = $lot['date_reception'] ?? '1970-01-01';
+
+        if (!StockManager::isLotDisponible($quantiteRestante)) {
+            return response()->json([
+                'error' => 'Lot épuisé',
+                'stock_status' => 'epuise',
+            ], 422);
+        }
+
+        if (!StockManager::validerChronologie($data['date_conso'], $dateReception)) {
+            return response()->json([
+                'error' => 'La consommation doit être datée après la réception',
+            ], 422);
+        }
+
         $result = $this->dolibarr->post('materiau_conso', $data);
-        return response()->json($result, 201);
+
+        $stockStatus = StockManager::checkStockStatus($quantiteRestante, $quantiteInitiale);
+
+        return response()->json(array_merge($result, [
+            'stock_status' => $stockStatus,
+        ]), 201);
     }
 }

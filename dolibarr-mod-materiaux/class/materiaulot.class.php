@@ -87,6 +87,8 @@ class MateriauLot extends CommonObject
         }
 
         $this->quantite_restante -= $quantite;
-        return $this->update($fk_user);
+        $userUpdate = new User();
+        $userUpdate->id = (int) $fk_user;
+        return $this->update($userUpdate);
     }
 }

@@ -5,6 +5,7 @@ require_once DOL_DOCUMENT_ROOT.'/core/modules/DolibarrModules.class.php';
 
 class modMateriaux extends DolibarrModules
 {
+    public $numero;
     public function __construct($db)
     {
         global $langs, $conf;
