@@ -7,13 +7,13 @@ use Illuminate\Support\Facades\Log;
 
 class DolibarrService
 {
-    protected $client;
-    protected $apiUrl;
+    protected \GuzzleHttp\Client $client;
+    protected string $apiUrl;
     protected $apiKey;
 
     public function __construct()
     {
-        $this->apiUrl = rtrim(env('DOLIBARR_API_URL', 'http://dolibarr/api/index.php'), '/');
+        $this->apiUrl = rtrim((string) env('DOLIBARR_API_URL', 'http://dolibarr/api/index.php'), '/');
         $this->apiKey = env('DOLIBARR_API_KEY', '');
 
         $this->client = new Client([
@@ -30,7 +30,7 @@ class DolibarrService
     {
         try {
             $response = $this->client->get($endpoint, ['query' => $params]);
-            return json_decode($response->getBody()->getContents(), true);
+            return json_decode((string) $response->getBody()->getContents(), true);
         } catch (\Exception $e) {
             $this->logError('Dolibarr API GET error: '.$e->getMessage());
             return ['error' => $e->getMessage()];
@@ -41,7 +41,7 @@ class DolibarrService
     {
         try {
             $response = $this->client->post($endpoint, ['json' => $data]);
-            return json_decode($response->getBody()->getContents(), true);
+            return json_decode((string) $response->getBody()->getContents(), true);
         } catch (\Exception $e) {
             $this->logError('Dolibarr API POST error: '.$e->getMessage());
             return ['error' => $e->getMessage()];
@@ -53,7 +53,7 @@ class DolibarrService
         if (class_exists(\Illuminate\Support\Facades\Log::class)) {
             try {
                 \Illuminate\Support\Facades\Log::error($message);
-            } catch (\Exception $e) {
+            } catch (\Exception) {
                 error_log($message);
             }
         } else {

@@ -1,5 +1,4 @@
 #!/bin/bash
-set -e
 
 echo "================================"
 echo "  Tests Suivi BTP"
@@ -19,7 +18,7 @@ run_test() {
     local name=$1
     local command=$2
     echo "--- $name ---"
-    if eval "$command"; then
+    if (eval "$command"); then
         echo -e "${GREEN}✓ PASS${NC}: $name"
         TOTAL_PASSED=$((TOTAL_PASSED + 1))
     else
@@ -64,7 +63,18 @@ else
 fi
 
 echo ""
-echo "3. Tests Docker"
+echo "3. Tests Qualité du Code"
+echo "========================"
+if [ -d "suivi-btp-mobile" ] && [ -f "suivi-btp-mobile/vendor/bin/phpstan" ]; then
+    run_test "PHPStan Analysis" "cd suivi-btp-mobile && ./vendor/bin/phpstan analyse --no-progress --memory-limit=512M"
+fi
+
+if [ -d "suivi-btp-mobile" ] && [ -f "suivi-btp-mobile/vendor/bin/rector" ]; then
+    run_test "Rector Code Quality" "cd suivi-btp-mobile && ./vendor/bin/rector process --dry-run"
+fi
+
+echo ""
+echo "4. Tests Docker"
 echo "==============="
 
 if command -v docker &> /dev/null; then

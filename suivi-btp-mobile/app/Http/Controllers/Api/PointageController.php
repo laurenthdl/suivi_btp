@@ -10,11 +10,8 @@ use Illuminate\Http\JsonResponse;
 
 class PointageController extends Controller
 {
-    protected $dolibarr;
-
-    public function __construct(DolibarrService $dolibarr)
+    public function __construct(protected \App\Services\DolibarrService $dolibarr)
     {
-        $this->dolibarr = $dolibarr;
     }
 
     public function index(Request $request): JsonResponse

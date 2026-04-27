@@ -77,3 +77,47 @@ jobs:
       - name: Check PHP syntax
         run: |
           find . -name "*.php" -not -path "*/vendor/*" -not -path "*/stubs/*" -exec php -l {} \; | grep -v "No syntax errors" || true
+
+  phpstan:
+    name: PHPStan Analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo, pdo_pgsql
+
+      - name: Install dependencies
+        run: |
+          cd suivi-btp-mobile
+          composer install --no-interaction
+
+      - name: Run PHPStan
+        run: |
+          cd suivi-btp-mobile
+          ./vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+
+  rector:
+    name: Rector Code Quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo, pdo_pgsql
+
+      - name: Install dependencies
+        run: |
+          cd suivi-btp-mobile
+          composer install --no-interaction
+
+      - name: Run Rector (dry-run)
+        run: |
+          cd suivi-btp-mobile
+          ./vendor/bin/rector process --dry-run

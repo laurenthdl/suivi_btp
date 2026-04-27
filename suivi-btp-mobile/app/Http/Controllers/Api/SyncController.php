@@ -9,11 +9,8 @@ use Illuminate\Http\JsonResponse;
 
 class SyncController extends Controller
 {
-    protected SyncManager $syncManager;
-
-    public function __construct(SyncManager $syncManager)
+    public function __construct(protected SyncManager $syncManager)
     {
-        $this->syncManager = $syncManager;
     }
 
     public function status(): JsonResponse
@@ -41,7 +38,7 @@ class SyncController extends Controller
 
     public function sync(Request $request): JsonResponse
     {
-        $sender = function (array $item) {
+        $sender = function (array $item): array {
             $endpoint = $item['_type'] === 'pointages' ? 'pointage' : 'materiau_conso';
             // Dans une vraie application, appel API ici
             return ['status' => 'sent', 'endpoint' => $endpoint];

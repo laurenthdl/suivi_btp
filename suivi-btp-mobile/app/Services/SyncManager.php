@@ -47,7 +47,7 @@ class SyncManager
             }
         }
 
-        usort($items, fn ($a, $b) => $b['_timestamp'] <=> $a['_timestamp']);
+        usort($items, fn (array $a, array $b): int => $b['_timestamp'] <=> $a['_timestamp']);
         return $items;
     }
 
@@ -67,7 +67,7 @@ class SyncManager
         if (isset(self::$storage[$key])) {
             self::$storage[$key] = array_values(array_filter(
                 self::$storage[$key],
-                fn ($item) => ($item['_id'] ?? null) !== $id
+                fn (array $item): bool => ($item['_id'] ?? null) !== $id
             ));
         }
     }
@@ -91,7 +91,7 @@ class SyncManager
                 } else {
                     $failed++;
                 }
-            } catch (\Exception $e) {
+            } catch (\Exception) {
                 $failed++;
             }
         }
