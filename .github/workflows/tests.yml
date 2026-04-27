@@ -1,0 +1,79 @@
+name: Tests CI
+
+on:
+  push:
+    branches: [ master, main, develop ]
+  pull_request:
+    branches: [ master, main, develop ]
+
+jobs:
+  test-php-modules:
+    name: Test Dolibarr Modules
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: Test Module Suivichantier
+        run: php dolibarr-mod-suivichantier/test/test_module.php
+
+      - name: Test Module Pointage
+        run: php dolibarr-mod-pointage/test/test_module.php
+
+      - name: Test Module Materiaux
+        run: php dolibarr-mod-materiaux/test/test_module.php
+
+  test-mobile:
+    name: Test Application Mobile
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: pdo, pdo_pgsql
+
+      - name: Install dependencies
+        run: |
+          cd suivi-btp-mobile
+          composer install --no-interaction
+
+      - name: Run PHPUnit
+        run: |
+          cd suivi-btp-mobile
+          ./vendor/bin/phpunit --testsuite Unit
+
+  test-docker:
+    name: Test Docker Compose
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Docker
+        uses: docker/setup-buildx-action@v3
+
+      - name: Validate Docker Compose
+        run: |
+          cd suivi-btp-docker
+          docker compose -f docker-compose.dev.yml config
+
+  syntax-check:
+    name: PHP Syntax Check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+
+      - name: Check PHP syntax
+        run: |
+          find . -name "*.php" -not -path "*/vendor/*" -not -path "*/stubs/*" -exec php -l {} \; | grep -v "No syntax errors" || true
