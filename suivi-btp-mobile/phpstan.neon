@@ -6,7 +6,7 @@ parameters:
     excludePaths:
         - vendor
         - bootstrap/cache
-        - storage
+        - storage (?)
     ignoreErrors:
         - '#Call to an undefined static method Illuminate\\Support\\Facades\\Route::get#'
         - '#Function view not found#'
